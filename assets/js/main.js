@@ -126,7 +126,7 @@
   var form = document.getElementById('contactForm');
   if(!form) return;
 
-  var CONTACT_ENDPOINT = ''; // TODO: Formspree等の外部フォームサービスのエンドポイントURLを設定するとAjax送信に切り替わります
+  var CONTACT_ENDPOINT = ''; // TODO: Formspree のフォームURL（例 https://formspree.io/f/xxxxxxxx）を入れると、ページ上から直接送信に切り替わる
   var statusEl = document.getElementById('formStatus');
   var submitBtn = document.getElementById('cfSubmit');
   var howtoEl = document.getElementById('formHowto');
@@ -258,8 +258,10 @@
     if(CONTACT_ENDPOINT){
       fetch(CONTACT_ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
+        // Accept を付けると、Formspree はページ移動せずに JSON で結果を返す
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        // _subject：受信メールの件名（Formspree の予約項目。email は自動で返信先になる）
+        body: JSON.stringify(Object.assign({ _subject: '【交樂庭HP】お問い合わせ（' + data.category + '）' }, data))
       }).then(function(res){
         if(!res.ok) throw new Error('送信に失敗しました');
         statusEl.textContent = 'お問い合わせを受け付けました。ありがとうございます。';
